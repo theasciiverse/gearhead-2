@@ -55,6 +55,11 @@ the LGPL 2.1 text. The GearHead universe is copyright 2005 Joseph Hewitt.
     `%APPDATA%\gearhead2` as its settings and save folder (the game's
     first argument names it).
   - `asciiverse/stage.sh <target>` lays out the Windows archive.
+- macOS ARM64 on the Intel runner (since v0.701+20241110-av.3; GitHub's arm64 macOS
+  runners were often not available): `asciiverse/build-macos-arm64.sh`
+  builds a Free Pascal 3.2.2 aarch64-darwin cross compiler, RTL and
+  packages from the release source with Homebrew's fpc and Xcode's
+  tools, then `gearhead2` with it. No source change.
 - `.github/workflows/release.yml`: builds all of it on a tag.
 
 ## Not built

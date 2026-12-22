@@ -12,7 +12,8 @@
 # Tags look like v0.701+20241110-av.1: upstream's version and last commit
 # date, then our packaging release. Free Pascal links Linux binaries fully
 # static (its own runtime, no libc), so the Linux archives are named for
-# musl. macOS builds each architecture on its own runner. Windows x64 and
+# musl. macOS: both on the Intel runner, ARM64 by a Free Pascal 3.2.2 cross
+# compiler built there (asciiverse/build-macos-arm64.sh). Windows x64 and
 # ARM64 (<id>-<target>.zip): cross-compiled on Linux with a Free Pascal
 # development compiler (3.2 has no ARM64 Windows target), gearhead2.exe the
 # start program.
@@ -82,9 +83,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: x86_64-apple-darwin, runner: macos-15-intel }
-          - { target: aarch64-apple-darwin, runner: macos-15 }
-    runs-on: ${{ matrix.runner }}
+          - { target: x86_64-apple-darwin, build: build.sh }
+          - { target: aarch64-apple-darwin, build: build-macos-arm64.sh }
+    # both on the Intel runner: the arm64 runners were often not available
+    runs-on: macos-15-intel
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
@@ -95,7 +97,7 @@ jobs:
       - name: Build
         run: |
           brew install fpc
-          sh asciiverse/build.sh
+          sh asciiverse/${{ matrix.build }}
           file gearhead2
           otool -L gearhead2
 
