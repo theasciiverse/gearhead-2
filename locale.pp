@@ -3223,14 +3223,14 @@ begin
 			{ Place in a quadrant depending on team number. }
 			TeamNum := Abs( TeamNum );
 			if (( TeamNum mod 4 ) mod 2 ) = 1 then begin
-				P.X := 1 + Random( GB^.Map_Width div 2 );
+				P.X := 1 + Random( LongInt( GB^.Map_Width div 2 ) );
 			end else begin
-				P.X := GB^.Map_Width - Random( GB^.Map_Width div 2 );
+				P.X := GB^.Map_Width - Random( LongInt( GB^.Map_Width div 2 ) );
 			end;
 			if (( TeamNum mod 4 ) div 2 ) = 1 then begin
-				P.Y := 1 + Random( GB^.Map_Height div 2 );
+				P.Y := 1 + Random( LongInt( GB^.Map_Height div 2 ) );
 			end else begin
-				P.Y := GB^.Map_Height - Random( GB^.Map_Height div 2 );
+				P.Y := GB^.Map_Height - Random( LongInt( GB^.Map_Height div 2 ) );
 			end;
 		end;
 

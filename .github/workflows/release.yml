@@ -12,8 +12,10 @@
 # Tags look like v0.701+20241110-av.1: upstream's version and last commit
 # date, then our packaging release. Free Pascal links Linux binaries fully
 # static (its own runtime, no libc), so the Linux archives are named for
-# musl. macOS builds each architecture on its own runner. No Windows build
-# yet.
+# musl. macOS builds each architecture on its own runner. Windows x64 and
+# ARM64 (<id>-<target>.zip): cross-compiled on Linux with a Free Pascal
+# development compiler (3.2 has no ARM64 Windows target), gearhead2.exe the
+# start program.
 
 name: release
 
@@ -108,8 +110,37 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  # Windows x64 and ARM64, cross-compiled on Linux by a Free Pascal
+  # development compiler built from source (asciiverse/build-windows.sh)
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fpc clang zip >/dev/null
+          sh asciiverse/build-windows.sh
+
+      - name: Package for av
+        run: |
+          mkdir -p dist
+          for target in x86_64-pc-windows-gnu aarch64-pc-windows-gnu; do
+            sh asciiverse/stage.sh "$target"
+            (cd stage && zip -q -r "../dist/$ID-$target.zip" .)
+          done
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
   release:
-    needs: [linux, macos]
+    needs: [linux, macos, windows]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
